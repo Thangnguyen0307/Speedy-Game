@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 47.1 44.09">
+  <defs>
+    <style>
+      .cls-1 {
+        mask: url(#mask-1);
+      }
+
+      .cls-2 {
+        mix-blend-mode: overlay;
+        opacity: .4;
+      }
+
+      .cls-3 {
+        fill: #fd9eff;
+      }
+
+      .cls-4 {
+        mask: url(#mask);
+      }
+
+      .cls-5 {
+        mask: url(#mask-2);
+      }
+
+      .cls-6 {
+        fill: url(#_Безымянный_градиент_38-3);
+      }
+
+      .cls-6, .cls-7, .cls-8 {
+        mix-blend-mode: screen;
+      }
+
+      .cls-9 {
+        isolation: isolate;
+      }
+
+      .cls-7 {
+        fill: url(#_Безымянный_градиент_38-2);
+      }
+
+      .cls-10 {
+        fill: url(#_Безымянный_градиент_39);
+      }
+
+      .cls-11 {
+        fill: #4bc9c7;
+      }
+
+      .cls-12 {
+        fill: url(#_Безымянный_градиент_36);
+      }
+
+      .cls-8 {
+        fill: url(#_Безымянный_градиент_38);
+      }
+    </style>
+    <linearGradient id="_Безымянный_градиент_39" data-name="Безымянный градиент 39" x1="24.51" y1="-2.22" x2="25.44" y2="50.59" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9d17c2"/>
+      <stop offset=".49" stop-color="#4b0f7d"/>
+      <stop offset="1" stop-color="#1c7e99"/>
+    </linearGradient>
+    <linearGradient id="_Безымянный_градиент_38" data-name="Безымянный градиент 38" x1="13.9" y1="2.58" x2="10.76" y2="21.67" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a540f7"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="_Безымянный_градиент_38-2" data-name="Безымянный градиент 38" x1="39.64" y1="2.62" x2="36.56" y2="21.36" xlink:href="#_Безымянный_градиент_38"/>
+    <linearGradient id="_Безымянный_градиент_36" data-name="Безымянный градиент 36" x1="24.72" y1="9.7" x2="24.72" y2="38.11" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9844f2"/>
+      <stop offset=".24" stop-color="#9f4df3"/>
+      <stop offset=".64" stop-color="#b266f7"/>
+      <stop offset="1" stop-color="#c883fc"/>
+    </linearGradient>
+    <linearGradient id="_Безымянный_градиент_38-3" data-name="Безымянный градиент 38" x1="11.23" y1=".66" x2="34.51" y2="32.89" xlink:href="#_Безымянный_градиент_38"/>
+    <mask id="mask" x="6.59" y="1.75" width="18.61" height="19.37" maskUnits="userSpaceOnUse">
+      <image width="19" height="21" transform="translate(6.55 .9)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAVCAYAAACkCdXRAAAACXBIWXMAAAsSAAALEgHS3X78AAACl0lEQVQ4jb2UTUvzShiGr3xM0pRoa9MKFYVQRHHrqj/v/EDBhRsFs6hKKCZNmdp8NMk0ZyENrR/ve1bngSwymVzc9zP3PBo/V/PL+n5pf134CtK0zy26rrPdbmmaw89/gjU7gK7ruK5LWZZ0Oh2EEOR5Tl3XlGWJUuobw/wKMgwDIQS6rnNxcUGapnieR1VVfHx8kOc5cRzTNA3b7Xb3n7YPawCEELiuy8nJCaZpcnl5iVKK4XBIVVW8vr6S5zmapiGlJE3TA1vmfo/6/T6e53F+fo7jONze3lIUBVJKTk9PqaoKKWWrsCxLqqpq1bU2LcuiaRo6nQ43Nzd0u13G4zHj8RjHccjznMFgwOPjI7Zto5RCSvlNWQu7vr7Gtm3KsuTq6orpdNoeRJIkrFYrer0ecRyjaRqDwYAkSdreGcA/AK7rous6k8mE6XSK7/s4joPv+/R6PaqqYjQaYZomm80GpRSr1Yosy6jr+jM+O2VpmpJlGcPhkOfn59aC4zjYto3neWRZRlmWABRFgWnuh2EPpus6dV0TBAG2bSOEwLZt8jwnSRLW6zVhGLJYLAiCACklcRzvLB7C8jxnNBq1AV2v12w2G+7v75nNZry9vXF2dgaA7/t0u136/T62bX8/AICnpyfSNEUp1aqZTCaEYYhlWZRlycPDA1JK5vM5aZqy2Wx+hhVFgVKK2WyGaZptf15eXhBCsFgsiKKIIAiIoojlcnlg0+TzKrTBDcOQo6MjlFJEUUQYhiilMAwDwzC4u7tDCIGU8gDEXmhb4E62EAKA+XzO8fExy+USy7J4f39vFX+t/alxMFtM08RxHJqmoaoqdF2nKIqvI+gnzgGwARrLspr991+evxL/y5T9Vc2f6kcF/0v9C24lX0KVnkDIAAAAAElFTkSuQmCC"/>
+    </mask>
+    <mask id="mask-1" x="4.79" y="4.79" width="22.19" height="13.3" maskUnits="userSpaceOnUse">
+      <image width="23" height="15" transform="translate(4.55 3.9)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAPCAYAAAAPr1RWAAAACXBIWXMAAAsSAAALEgHS3X78AAAAiElEQVQ4jb3TsQkEIRAF0NkLDAysQAR7EAMLsAPBdsS+7EIs52+we7AY3n7uZzPBcxicQ7jBs/iwUGMMtt7xWk0pQSkFuabeH/gtMUa01p7oe1hrjTEGFxUR1FoRQuDCvXfMOfnTrrXoqJRS4JzjwtZa5Jz5K/DeU9HvFfGv60aw1dRwfsC/cwKp+kNQv2bEPQAAAABJRU5ErkJggg=="/>
+    </mask>
+    <mask id="mask-2" x="9.24" y=".34" width="13.3" height="22.19" maskUnits="userSpaceOnUse">
+      <image width="14" height="23" transform="translate(8.55 -.1)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAXCAYAAAA7kX6CAAAACXBIWXMAAAsSAAALEgHS3X78AAAAsUlEQVQ4jZ2TzQ2DMAxGnwO7MAUSI2QeLgzBDEzBlQVyQpnGvbRAVVPi5JIffS/PihwApWKE9+yGw2XtggMgTdO4YTEAsYKWEUCGYXBbD2CaJi0Fr48jOedqK/M8f6w+uO97bdvWDwLEGOusIqL7vv8Fg3WoqpJSOrYuK8C6rrclP3XJbUeZpV7Dy7JYlxQNHcfxp9wnI4Bs21Ztpeu6L2vRFzJsUlLqGQ5n3GO0zH74BWDTPYaTrF7fAAAAAElFTkSuQmCC"/>
+    </mask>
+  </defs>
+  <g class="cls-9">
+    <g id="objects">
+      <g>
+        <path class="cls-11" d="M7.92,13.71c1.75-2.5,3.65-4.51,5.77-5.81.49-.3,1.04-.46,1.61-.48l18.87-.68c.72-.03,1.43.18,2.02.6,2.51,1.75,4.35,3.94,5.65,6.16.31.52.47,1.12.47,1.72-.02,1.7-.03,3.4-.05,5.1-.01,1.59-.03,3.18-.04,4.77,0,.94.34,3.48-.39,4.2-.24.24-.64.34-.73.66.04-.14.83.43.89.51.31.41.14.82.17,1.3.03.62-.01,1.25-.02,1.87,0,.72-.25,1.41-.68,1.98-2.25,2.99-4.79,5.16-7.61,6.58-.44.22-.94.33-1.43.33h-14.3c-.56,0-1.12-.15-1.61-.42-2.51-1.38-4.47-3.02-6.72-5.23-.57-.56-.91-1.3-.98-2.09-.29-2.87-.63-5.64,0-8.46.04-.18.08-.36.06-.54-.03-.21-.14-.4-.23-.59-1.32-2.59-1.09-6.45-1.31-9.31-.06-.77.15-1.54.6-2.17Z"/>
+        <path class="cls-10" d="M41.11,29.22c.12-.07.82.45.88.52.3.4.14.82.16,1.29.03.62-.01,1.25-.01,1.87-.01.72-.25,1.41-.69,1.98-2.25,2.99-4.8,5.16-7.6,6.58-.45.23-.94.33-1.44.33h-14.29c-.57,0-1.12-.14-1.62-.41-2.5-1.38-4.46-3.02-6.71-5.23-.57-.55-.91-1.31-.98-2.1-.28-2.86-.63-5.63,0-8.45.03-.18.08-.36.05-.54-.02-.22-.14-.4-.24-.6-1.32-2.59-1.08-6.45-1.31-9.31-.02-.33,0-.64.08-.95.08-.44.26-.85.52-1.22,1.75-2.5,3.65-4.51,5.78-5.81.13-.09.27-.15.41-.22.37-.16.77-.26,1.2-.27l18.87-.67c.39-.02.77.03,1.13.16.32.1.61.24.88.44,2.51,1.75,4.35,3.94,5.65,6.16.09.14.16.29.23.46.16.4.25.84.24,1.27-.01,1.7-.03,3.4-.04,5.1-.01,1.59-.03,3.18-.04,4.78-.01.94.34,3.48-.39,4.2-.24.24-.63.34-.72.65Z"/>
+        <path class="cls-8" d="M16.67,13.7l-4.01,2.48-5.25-1.98c.08-.44.26-.85.52-1.22,1.75-2.5,3.65-4.51,5.78-5.81.13-.09.27-.15.41-.22l2.56,6.74Z"/>
+        <path class="cls-7" d="M42.07,13.22l-6.4,2.3-1.62-4.21,1.26-5.13c.32.1.61.24.88.44,2.51,1.75,4.35,3.94,5.65,6.16.09.14.16.29.23.46Z"/>
+        <path class="cls-12" d="M37.88,18.9c-.21.4-1.43,1.34-1.4,1.75.01.12.05.2.11.27.31.33,1.26.03,1.67-.13-.03.63-.04,1.26-.03,1.9.01.99.05,1.98.08,2.98.04.85.05,1.71.05,2.56,0,.61-.01,1.23-.01,1.84-.01.91-.01,1.82-.03,2.72-.56.73-1.14,1.42-1.74,2.03-1.34,1.39-2.76,2.48-4.29,3.29h-14.05c-1.86-1.04-3.46-2.31-5.64-4.46,0-.01-.01-.04-.01-.07-.05-.73-.11-1.48-.17-2.23,0-.13-.01-.27-.03-.4-.03-.28-.04-.57-.07-.85-.09-1.16-.28-2.36-.28-3.54,0-.72.45-1.59.39-2.23-.01-.17-.11-.32-.2-.47-.98-1.6-.71-3.93-.85-5.78,0-.13-.04-.39-.09-.68-.15-.84-.37-2.11-.15-2.44.23-.32.45-.64.68-.93.12-.16.25-.32.39-.47,1.14-1.4,2.26-2.47,3.35-3.17,0,0,9.86-.36,15.23-.56,1.99-.07,3.37-.12,3.37-.12.83-.03,2.59,2.35,3.06,2.95.61.76,1.02,1.95,1.15,3.15.04.49.04.99,0,1.47-.03.27-.08.53-.15.79-.08.31-.19.59-.33.84Z"/>
+        <path class="cls-6" d="M36.59,34.82c-1.34,1.39-2.76,2.48-4.29,3.29h-6.97c-4.46-7.56-8.82-15.81-13.12-24.56,1.14-1.4,2.26-2.47,3.35-3.17,0,0,9.86-.36,15.23-.56,1.47,8.38,3.42,16.71,5.8,25Z"/>
+        <g>
+          <path class="cls-3" d="M38.36,17.26c.24-2.1-2.48-4.58-3.65-6.02-.09-.11-.19-.23-.31-.29-.15-.07-.32-.07-.48-.06-2.77.15-5.48-.25-8.29-.11-2.96.14-5.91.48-8.86.81-2.77.31-3.2,1.75-4.9,3.63-.16.18-.33.36-.41.59-.07.21-.06.44-.05.66.04.87.08,1.73.12,2.59.04.96.09,1.95.47,2.82.5,1.16,1.59,2.3,1.15,3.48-.13.36-.39.65-.58.99-.73,1.47.03,3.08-.19,4.6-.02-.28-.04-.57-.07-.86-.09-1.17-.28-2.37-.28-3.54,0-.73.45-1.59.39-2.24-.02-.17-.11-.32-.2-.47-.98-1.6-.71-3.93-.86-5.78-.04-.52-.56-2.68-.25-3.12,1.49-2.12,2.98-3.65,4.42-4.57,0,0,18.58-.67,18.59-.67.83-.03,2.59,2.34,3.06,2.94.86,1.09,1.32,3,1.14,4.62Z"/>
+          <path class="cls-3" d="M38.36,28.23c0,.61-.01,1.22-.02,1.84-.34-1.76-.64-3.52-.75-5.31-.08-1.27-.15-2.72-1.15-3.51.03-.12.08-.23.14-.33.31.33,1.25.03,1.67-.13-.12,2.46.13,4.97.1,7.44Z"/>
+        </g>
+        <g>
+          <g class="cls-4">
+            <image class="cls-2" width="19" height="21" transform="translate(6.55 .9)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAVCAYAAACkCdXRAAAACXBIWXMAAAsSAAALEgHS3X78AAAAcElEQVQ4je2UQQ7AIAgEQT7k/1/hh4heqrFKG9E9NZ2T7mGCRGAyUE3ZyntEIo/ZFKyInoS3i0dkCdthRzQKw6moh1EikcgBIarAKiO6evbLPiJjIswEtE9rrZMdIM+sxRytoNd95hG6W6OaMnJ2XRTAzi+wNyy2fQAAAABJRU5ErkJggg=="/>
+          </g>
+          <g class="cls-1">
+            <image class="cls-2" width="23" height="15" transform="translate(4.55 3.9)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAPCAYAAAAPr1RWAAAACXBIWXMAAAsSAAALEgHS3X78AAAAY0lEQVQ4jc3Tuw3AMAgE0EMs5P2nyEKW3Vkk/oHBUq675ukKIAQm56fITjdQAGBO5Ma/MHNq5jE+Wyu7GdegZnyErmA1blmrxk/RLe6Fh3gE2uGR6AtfPYILl3AU2jK739+nAtZoN6ANBXZNAAAAAElFTkSuQmCC"/>
+          </g>
+          <g class="cls-5">
+            <image class="cls-2" width="14" height="23" transform="translate(8.55 -.1)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAXCAYAAAA7kX6CAAAACXBIWXMAAAsSAAALEgHS3X78AAAAZUlEQVQ4jbXQwQ3AIAwDQAMLdf8pWCiiL/qglNoh5IWEzJnArDY4JgOAJ5z7QQ2nMVTKlSRRned1Vd0XVfV1yYZjqipqrMioy82twvFV/9Rz4pdKibOtylW7TgdHlfrjTHSNWW03l4U7RQhsGSgAAAAASUVORK5CYII="/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

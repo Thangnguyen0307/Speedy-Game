@@ -1,0 +1,38 @@
+{
+  "frames": {
+    "triangle_red": { "frame": { "x": 0, "y": 0, "w": 64, "h": 64 } },
+    "triangle_blue": { "frame": { "x": 64, "y": 0, "w": 64, "h": 64 } },
+    "triangle_green": { "frame": { "x": 128, "y": 0, "w": 64, "h": 64 } },
+    "triangle_yellow": { "frame": { "x": 192, "y": 0, "w": 64, "h": 64 } },
+    "triangle_orange": { "frame": { "x": 256, "y": 0, "w": 64, "h": 64 } },
+
+    "square_red": { "frame": { "x": 0, "y": 64, "w": 64, "h": 64 } },
+    "square_blue": { "frame": { "x": 64, "y": 64, "w": 64, "h": 64 } },
+    "square_green": { "frame": { "x": 128, "y": 64, "w": 64, "h": 64 } },
+    "square_yellow": { "frame": { "x": 192, "y": 64, "w": 64, "h": 64 } },
+    "square_orange": { "frame": { "x": 256, "y": 64, "w": 64, "h": 64 } },
+
+    "circle_red": { "frame": { "x": 0, "y": 128, "w": 64, "h": 64 } },
+    "circle_blue": { "frame": { "x": 64, "y": 128, "w": 64, "h": 64 } },
+    "circle_green": { "frame": { "x": 128, "y": 128, "w": 64, "h": 64 } },
+    "circle_yellow": { "frame": { "x": 192, "y": 128, "w": 64, "h": 64 } },
+    "circle_orange": { "frame": { "x": 256, "y": 128, "w": 64, "h": 64 } },
+
+    "rectangle_red": { "frame": { "x": 0, "y": 192, "w": 64, "h": 64 } },
+    "rectangle_blue": { "frame": { "x": 64, "y": 192, "w": 64, "h": 64 } },
+    "rectangle_green": { "frame": { "x": 128, "y": 192, "w": 64, "h": 64 } },
+    "rectangle_yellow": { "frame": { "x": 192, "y": 192, "w": 64, "h": 64 } },
+    "rectangle_orange": { "frame": { "x": 256, "y": 192, "w": 64, "h": 64 } },
+
+    "hexagon_red": { "frame": { "x": 0, "y": 256, "w": 64, "h": 64 } },
+    "hexagon_blue": { "frame": { "x": 64, "y": 256, "w": 64, "h": 64 } },
+    "hexagon_green": { "frame": { "x": 128, "y": 256, "w": 64, "h": 64 } },
+    "hexagon_yellow": { "frame": { "x": 192, "y": 256, "w": 64, "h": 64 } },
+    "hexagon_orange": { "frame": { "x": 256, "y": 256, "w": 64, "h": 64 } }
+  },
+  "meta": {
+    "image": "shapes.png",
+    "size": { "w": 320, "h": 320 },
+    "scale": "1"
+  }
+}

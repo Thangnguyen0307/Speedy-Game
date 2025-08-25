@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "674681611605",
+    "project_id": "speedy-game-e2792",
+    "storage_bucket": "speedy-game-e2792.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:674681611605:android:a621db45cdf06ef08c7bdc",
+        "android_client_info": {
+          "package_name": "com.amazingtech.speedygame"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsVZ4JRsSi_c56qaJ8j6_hMQiDihyBuiQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
