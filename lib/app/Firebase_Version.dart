@@ -23,11 +23,11 @@ Future<bool> checkForceUpdate(BuildContext context) async {
     // version cũ => bắt update
     AppTheme.showAppDialog(
       context,
-      title: "Cập nhật ứng dụng",
-      message: "Phiên bản này đã cũ, vui lòng cập nhật để tiếp tục sử dụng.",
+      title: "Update Game",
+      message: "This old version, please update to continue using.",
       buttons: [
         DialogButton(
-          text: "Cập nhật",
+          text: "Update",
           onPressed: () async {
             final url = Uri.parse(
               "https://play.google.com/store/apps/details?id=com.amazingtech.speedygame",
@@ -36,7 +36,7 @@ Future<bool> checkForceUpdate(BuildContext context) async {
               await launchUrl(url, mode: LaunchMode.externalApplication);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Không thể mở Google Play")),
+                const SnackBar(content: Text("Cannot open Google Play")),
               );
             }
           },

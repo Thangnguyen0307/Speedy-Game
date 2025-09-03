@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:testdemo/app/ads/AppOpenAdManager.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
 import 'package:testdemo/app/theme.dart';
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
 import 'package:testdemo/model/auth/service/Socket_Service.dart';
@@ -17,7 +19,7 @@ class BannerApp extends StatefulWidget {
   State<BannerApp> createState() => _BannerAppState();
 }
 
-class _BannerAppState extends State<BannerApp> {
+class _BannerAppState extends State<BannerApp> with WidgetsBindingObserver {
   bool _isLoading = true;
   final SocketService _socketService = SocketService();
   bool _isSocketConnected = false;
@@ -27,7 +29,8 @@ class _BannerAppState extends State<BannerApp> {
   double _switchScale = 1.0;
   double _startScale = 1.0;
 
-  final url = 'https://speedycount-staging.amazingtech.cc';
+  // final url = 'https://speedycount-staging.amazingtech.cc';
+  final url = 'https://speedycount-prod.amazingtech.cc';
 
   @override
   void initState() {
@@ -417,6 +420,12 @@ class _BannerAppState extends State<BannerApp> {
                   ],
                 ),
               ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: const FooterAdManager(),
             ),
           ],
         ),

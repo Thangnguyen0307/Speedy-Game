@@ -160,6 +160,21 @@ class _MapRenderer extends PositionComponent {
       final left = cx - drawSize / 2;
       final top = cy - drawSize / 2;
 
+      final shadowPaint =
+          Paint()
+            ..color = const Color(0x55000000) // màu đen mờ
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      final shadowRect = Rect.fromLTWH(
+        left + 3, // lệch nhẹ sang phải
+        top + 3, // lệch nhẹ xuống dưới
+        drawSize,
+        drawSize,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(shadowRect, Radius.circular(drawSize * 0.2)),
+        shadowPaint,
+      );
+
       sprite.renderRect(canvas, Rect.fromLTWH(left, top, drawSize, drawSize));
     }
   }

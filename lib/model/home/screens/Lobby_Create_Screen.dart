@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
+import 'package:testdemo/app/theme.dart';
 import 'package:testdemo/model/auth/service/Socket_Service.dart';
 import 'package:testdemo/model/auth/state/Sound_Provider.dart';
 
@@ -27,6 +29,7 @@ class _LobbyCreateScreenState extends State<LobbyCreateScreen> {
   double _leadingScale = 1.0;
   double _actionScale = 1.0;
   double _scale = 1.0;
+  double _guideScale = 1.0;
 
   @override
   void dispose() {
@@ -159,6 +162,74 @@ class _LobbyCreateScreenState extends State<LobbyCreateScreen> {
                         ),
                       ),
                       Spacer(),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        splashColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        onTap: () {
+                          AppTheme.showAppDialog(
+                            context,
+                            title: "Game Guide",
+                            content: SingleChildScrollView(
+                              // để kéo nếu nội dung dài
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Text(
+                                    "1. In each game, players can customize the number of rounds (be mindful of setting it too high).",
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "2. Players can choose the number of participants per match (up to the maximum allowed by the game mode).",
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "3. A single-player practice mode is available, allowing players to create a lobby with just one player to improve their skills.",
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "4. The duration of each round depends on the selected difficulty level and map of the game mode.",
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "5. A lobby can only start once the required number of players is reached (e.g., if you create a 4-player lobby, you must wait for 3 more players to join before starting).",
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "6. Once the lobby has enough players, the game will automatically trigger a 3-2-1 countdown and begin.",
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "7. Note: Each game will calculate points per round. Points gained or lost depend on the selected map and difficulty level.",
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "8. The winner of each round is the player who answers correctly the fastest. Only one player can win each round.",
+                                  ),
+                                ],
+                              ),
+                            ),
+                            buttonText: "OK",
+                          );
+                        },
+                        onHighlightChanged: (isPressed) {
+                          setState(() => _guideScale = isPressed ? 0.8 : 1.0);
+                        },
+                        child: AnimatedScale(
+                          scale: _guideScale,
+                          duration: const Duration(milliseconds: 50),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Image.asset(
+                              'assets/png/guide.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 10),
                       Consumer<SoundProvider>(
                         builder: (context, soundProvider, _) {
                           return InkWell(
@@ -338,6 +409,12 @@ class _LobbyCreateScreenState extends State<LobbyCreateScreen> {
                 ],
               ),
             ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: const FooterAdManager(),
           ),
         ],
       ),

@@ -1,8 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:testdemo/app/ads/AppOpenAdManager.dart';
 import 'package:testdemo/app/env/env.dart';
 import 'package:testdemo/app/route.dart';
 import 'package:testdemo/app/theme.dart';
@@ -10,12 +12,21 @@ import 'package:testdemo/model/auth/service/Socket_Service.dart';
 import 'package:testdemo/model/auth/state/Sound_Provider.dart';
 import 'package:testdemo/model/auth/state/User_Provider.dart';
 import 'package:flutter/foundation.dart';
+import 'package:testdemo/share/type/data/DBHelper.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await MobileAds.instance.initialize();
+  // final db = DBHelper();
+
+  // final count = await db.increaseLaunchCount();
+  // print("App launch count = $count");
+
+  AppOpenAdManager.loadAd(showOnLoad: true);
+
   await Firebase.initializeApp();
-  Environment.setDev();
+  Environment.setProd();
   SocketService().onKick = () {
     final ctx = navigatorKey.currentContext;
     if (ctx == null) return;
@@ -49,6 +60,7 @@ void main() async {
   };
   final userProvider = UserProvider();
   await userProvider.loadFromPrefs();
+
   runApp(
     MultiProvider(
       providers: [

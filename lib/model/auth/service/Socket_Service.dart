@@ -10,6 +10,9 @@ class SocketService {
   void Function(String event, dynamic data)? onEvent;
   void Function()? onKick;
 
+  Map<String, dynamic>? _lastSessionCreated;
+  void Function(Map<String, dynamic> session)? onSessionCreated;
+
   void connect({required String serverUrl, required String token}) {
     if (_socket != null && _socket!.connected) {
       print('Socket already connected');
@@ -28,6 +31,11 @@ class SocketService {
       onEvent?.call('connect', _socket!.id);
     });
 
+    _socket!.onReconnect((_) {
+      print('🔄 Reconnected');
+      onEvent?.call('connect', _socket!.id);
+    });
+
     _socket!.onDisconnect((reason) {
       print('🔌 Disconnected: $reason');
       onEvent?.call('disconnect', reason);
@@ -43,10 +51,27 @@ class SocketService {
       onKick?.call();
     });
 
+    _socket!.on('session_created', (data) {
+      print('📣 session_created: $data');
+
+      // Lưu trữ session để UI có thể lấy ngay
+      _lastSessionCreated = Map<String, dynamic>.from(data);
+
+      // Gọi callback nếu UI đã set
+      if (onSessionCreated != null) {
+        onSessionCreated!(_lastSessionCreated!);
+      }
+
+      // Đồng thời gọi onEvent chung
+      if (onEvent != null) {
+        onEvent!('session_created', data);
+      }
+    });
+
     // Lắng nghe các event
     const events = [
       'lobby_update',
-      'session_created',
+      // 'session_created',
       'round_started',
       'round_finished',
       'user_joined',
@@ -60,8 +85,19 @@ class SocketService {
     for (final event in events) {
       _socket!.on(event, (data) {
         print('📣 $event: $data');
-        onEvent?.call(event, data);
+        if (onEvent != null) {
+          onEvent!(event, data);
+        }
       });
+    }
+  }
+
+  Map<String, dynamic>? get lastSessionCreated => _lastSessionCreated;
+
+  void subscribeSessionCreated(void Function(Map<String, dynamic>) cb) {
+    onSessionCreated = cb;
+    if (_lastSessionCreated != null) {
+      cb(_lastSessionCreated!); // replay ngay
     }
   }
 

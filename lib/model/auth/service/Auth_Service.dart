@@ -305,8 +305,8 @@ class AuthService {
 
   //get avatar
   String getFullAvatarUrl(String? avatarPath) {
-    const String domain = "https://speedycount-staging.amazingtech.cc";
-
+    // const String domain = "https://speedycount-staging.amazingtech.cc";
+    const String domain = "https://speedycount-prod.amazingtech.cc";
     if (avatarPath == null || avatarPath.isEmpty) return "";
 
     if (avatarPath.startsWith("http")) return avatarPath;

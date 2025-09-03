@@ -7,14 +7,16 @@ import 'package:testdemo/model/auth/user_Auth/Reset_Pass_Otp_Screen.dart';
 import 'package:testdemo/model/auth/user_Auth/Verify_Otp.dart';
 import 'package:testdemo/model/home/Splash_Screen.dart';
 import 'package:testdemo/model/home/screens/Banner_App.dart';
-import 'package:testdemo/model/home/screens/Change_Password_Screen.dart';
-import 'package:testdemo/model/home/screens/Edit_Profile_Screen.dart';
+import 'package:testdemo/model/home/screens/setting/Change_Password_Screen.dart';
+import 'package:testdemo/model/home/screens/setting/Checkin_history_Screen.dart';
+import 'package:testdemo/model/home/screens/setting/Edit_Profile_Screen.dart';
+import 'package:testdemo/model/home/screens/setting/Game_History_Screen.dart';
 import 'package:testdemo/model/home/screens/Game_Lobby_Room_Screen.dart';
 import 'package:testdemo/model/home/screens/Game_Room_Select_Screen.dart';
 import 'package:testdemo/model/home/screens/Home_Screen.dart';
 import 'package:testdemo/model/home/screens/Lobby_List_Screen.dart';
-import 'package:testdemo/model/home/screens/Profile_Screen.dart';
-import 'package:testdemo/model/home/screens/Setting_Screen.dart';
+import 'package:testdemo/model/home/screens/setting/Profile_Screen.dart';
+import 'package:testdemo/model/home/screens/setting/Setting_Screen.dart';
 import 'package:testdemo/model/home/screens/Start_Game_Screen.dart';
 
 final router = GoRouter(
@@ -30,6 +32,14 @@ final router = GoRouter(
     GoRoute(
       path: '/change-password',
       builder: (_, __) => const ChangePasswordScreen(),
+    ),
+    GoRoute(
+      path: '/history-checkin',
+      builder: (_, __) => const CheckinHistoryScreen(),
+    ),
+    GoRoute(
+      path: '/history-game',
+      builder: (_, __) => const GameHistoryScreen(),
     ),
     GoRoute(
       path: '/edit-profile',

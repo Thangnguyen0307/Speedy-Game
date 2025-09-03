@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
 import 'package:testdemo/app/theme.dart';
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
 import 'package:testdemo/model/auth/state/Sound_Provider.dart';
@@ -250,6 +251,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
               ),
             ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: const FooterAdManager(),
           ),
         ],
       ),

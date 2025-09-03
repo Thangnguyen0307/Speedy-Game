@@ -1,18 +1,23 @@
 import 'dart:async';
-import 'dart:ffi';
 import 'dart:ui';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:testdemo/app/ads/EndGameAdManager.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
+import 'package:testdemo/app/ads/RewardedAdManager.dart';
+import 'package:testdemo/app/theme.dart';
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
+import 'package:testdemo/model/auth/service/Game_Room_Service.dart';
 import 'package:testdemo/model/auth/service/Socket_Service.dart';
 import 'package:testdemo/model/auth/state/Sound_Provider.dart';
 import 'package:testdemo/model/auth/state/User_Provider.dart';
 import 'package:testdemo/model/home/widget/MapGame.dart';
 import 'package:testdemo/model/home/widget/Question_Widget.dart';
 import 'package:testdemo/model/home/widget/SubmitAnswer_Widget.dart';
+import 'package:testdemo/share/type/data/DBHelper.dart';
 
 class StartGameScreen extends StatefulWidget {
   final String lobbyId;
@@ -36,16 +41,22 @@ class _StartGameScreenState extends State<StartGameScreen> {
   List<dynamic> players = [];
   String? sessionId;
 
+  bool _isLoadingAd = false;
+
   int countdown = -1;
   int _currentRound = 0;
   int totalRounds = 3;
   int rounds = 3;
 
+  //dem gio 5p ads
+  DateTime? _round1StartTime;
+  bool _showBonus = true;
+  Timer? _bonusTimer;
+
   Map<String, dynamic>? questionData;
   Map<String, dynamic>? roundResult;
 
   double _leaveScale = 1.0;
-  double _leadingScale = 1.0;
   double _actionScale = 1.0;
   double _guideScale = 1.0;
 
@@ -60,9 +71,14 @@ class _StartGameScreenState extends State<StartGameScreen> {
   bool _submitted = false;
   bool _questionView = false;
 
+  //local
+  int? _currentGameId;
+  String? _currentUserId;
+
   @override
   void initState() {
     super.initState();
+    EndGameAdManager().init();
 
     final parts = widget.mapSize.split('x');
     rows = int.tryParse(parts[0]) ?? 6;
@@ -80,7 +96,19 @@ class _StartGameScreenState extends State<StartGameScreen> {
       totalRounds = (init['totalRounds'] ?? rounds).toInt();
       print('✅ Total rounds: $totalRounds');
     }
-
+    SocketService().subscribeSessionCreated((session) {
+      print("🎯 Got session_created: ${session['sessionId']}");
+      _onSessionCreated(session);
+    });
+    SocketService().onSessionCreated = (session) {
+      print("🎯 Got session_created: ${session['sessionId']}");
+      _onSessionCreated(session);
+    };
+    final lastSession = SocketService().lastSessionCreated;
+    if (lastSession != null) {
+      print("🎯 Got previous session_created: ${lastSession['sessionId']}");
+      _onSessionCreated(lastSession);
+    }
     // save previous handler
     _prevOnEvent = SocketService().onEvent;
 
@@ -91,16 +119,35 @@ class _StartGameScreenState extends State<StartGameScreen> {
         case 'lobby_update':
           _onLobbyUpdate(data);
           break;
-        case 'session_created':
-          _onSessionCreated(data);
-          break;
         case 'countdown':
+          Provider.of<SoundProvider>(context, listen: false).playCountdown();
           _questionView = false;
           _onCountdown(data);
           break;
         case 'round_started':
           _submitted = false;
           _questionView = true;
+
+          final roundNo = data["roundNo"];
+          if (roundNo == 1) {
+            setState(() {
+              _round1StartTime = DateTime.now();
+              _showBonus = true;
+            });
+
+            // Cancel timer cũ nếu có
+            _bonusTimer?.cancel();
+
+            // Sau 5 phút ẩn nút
+            _bonusTimer = Timer(const Duration(minutes: 5), () {
+              if (mounted) {
+                setState(() {
+                  _showBonus = false;
+                });
+              }
+            });
+          }
+
           _onRoundStarted(data);
           break;
         case 'round_finished':
@@ -128,7 +175,7 @@ class _StartGameScreenState extends State<StartGameScreen> {
     debugPrint('[round_progress] $data');
 
     if (data is Map && mounted) {
-      final progress = data['progress'] ?? {};
+      // final progress = data['progress'] ?? {};
       // Ví dụ: cập nhật remainingSeconds nếu server gửi
     }
   }
@@ -145,10 +192,24 @@ class _StartGameScreenState extends State<StartGameScreen> {
     });
   }
 
-  void _onSessionCreated(dynamic data) {
-    if (data == null || data['lobbyId'] != widget.lobbyId) return;
+  void _onSessionCreated(dynamic data) async {
+    // if (data == null || data['lobbyId'] != widget.lobbyId) return;
+    final user = context.read<UserProvider>().user;
+    if (user == null) return;
+    _currentUserId = user.id;
     final sid = data['sessionId']?.toString();
+    final game = {
+      "userId": _currentUserId,
+      "sessionId": data["sessionId"], // id từ server
+      "name": "Game ${data["sessionId"]}",
+      "status": "created",
+      "startTime": DateTime.now().toIso8601String(),
+      "endTime": null,
+    };
+    final gameId = await DBHelper().insertGame(game);
+    print("✅ Inserted game: localId=$gameId, sessionId=${data["sessionId"]}");
     setState(() {
+      _currentGameId = gameId;
       sessionId = sid;
       targetPlayers = data['targetPlayers'] ?? targetPlayers;
       players =
@@ -157,13 +218,14 @@ class _StartGameScreenState extends State<StartGameScreen> {
               : players;
       countdown = -1;
     });
+    debugPrint("onSessionCreated data: $data");
 
-    if (sid != null && sid.isNotEmpty) {
-      SocketService().joinSession(
-        sessionId: sid,
-        callback: (res) => debugPrint('joinSession ack: $res'),
-      );
-    }
+    // if (sid != null && sid.isNotEmpty) {
+    //   SocketService().joinSession(
+    //     sessionId: sid,
+    //     callback: (res) => debugPrint('joinSession ack: $res'),
+    //   );
+    // }
   }
 
   void _onCountdown(dynamic data) {
@@ -181,9 +243,18 @@ class _StartGameScreenState extends State<StartGameScreen> {
     setState(() => countdown = seconds!);
   }
 
-  void _onRoundStarted(dynamic data) {
+  void _onRoundStarted(dynamic data) async {
     if (data == null) return;
+    final round = {
+      "userId": _currentUserId,
+      "gameId": _currentGameId, // dùng id local
+      "roundNumber": data["roundNo"],
+      "startTime": DateTime.now().toIso8601String(),
+      "endTime": null,
+    };
 
+    final roundId = await DBHelper().insertRound(round);
+    print("🎯 Inserted round $roundId for game $_currentGameId");
     final lid = data['lobbyId']?.toString();
     if (lid != null && lid != widget.lobbyId) return;
 
@@ -220,8 +291,16 @@ class _StartGameScreenState extends State<StartGameScreen> {
     });
   }
 
-  void _onRoundFinished(dynamic data) {
+  void _onRoundFinished(dynamic data) async {
     if (data == null) return;
+    final db = await DBHelper().db;
+    await db.update(
+      "rounds",
+      {"endTime": DateTime.now().toIso8601String()},
+      where: "gameId = ? AND roundNumber = ?",
+      whereArgs: [_currentGameId, data["roundNo"]],
+    );
+    print("🏁 Round ${data["roundNo"]} finished for game $_currentGameId");
     if (!mounted) return;
     setState(() {
       roundResult =
@@ -386,18 +465,6 @@ class _StartGameScreenState extends State<StartGameScreen> {
 
   Widget _buildGameView() {
     final gameObjects = questionData?['gameObjects'] as List<dynamic>? ?? [];
-    final settings = questionData?['settings'] ?? {};
-
-    final shapeTypes =
-        (settings['shapeTypes'] as List<dynamic>?)
-            ?.map((e) => e.toString())
-            .toList() ??
-        ['square', 'triangle', 'circle', 'hexagon'];
-    final colors =
-        (settings['colors'] as List<dynamic>?)
-            ?.map((e) => e.toString())
-            .toList() ??
-        ['red', 'blue', 'green', 'yellow'];
 
     return GameWidget(
       game: MapGame(rows: rows, cols: cols, gameObjects: gameObjects),
@@ -422,7 +489,7 @@ class _StartGameScreenState extends State<StartGameScreen> {
     if (sevenWidth > 500) {
       sevenWidth = 500;
     }
-    double twoHeight = screenHeight * 0.15;
+    double twoHeight = screenHeight * 0.1;
     if (twoHeight > 350) {
       twoHeight = 350;
     }
@@ -430,7 +497,7 @@ class _StartGameScreenState extends State<StartGameScreen> {
     if (sixHeight > 1300) {
       sixHeight = 1300;
     }
-    double fourHeight = screenHeight * 0.43;
+    double fourHeight = screenHeight * 0.44;
     if (fourHeight > 500) {
       fourHeight = 500;
     }
@@ -512,132 +579,222 @@ class _StartGameScreenState extends State<StartGameScreen> {
     leaderboardWithName.sort(
       (a, b) => (b['totalScore'] ?? 0).compareTo(a['totalScore'] ?? 0),
     );
+    final myStanding = leaderboardWithName.firstWhere(
+      (e) => e['userId'] == myUserId,
+    );
+    final myTotalScore = (myStanding['totalScore'] ?? 0);
 
-    return Column(
+    return Stack(
       children: [
-        Container(
-          height: twoHeight,
-          // width: sixWidth,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/png/finish-gme-top.png"),
-              fit: BoxFit.fill,
+        Column(
+          children: [
+            Container(
+              height: twoHeight,
+              // width: sixWidth,
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage("assets/png/finish-gme-top.png"),
+                  fit: BoxFit.fill,
+                ),
+              ),
             ),
-          ),
-        ),
-        const SizedBox(height: 5),
-        Container(
-          height: fourHeight,
-          // width: sixWidth,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/png/finish-game-container.png"),
-              fit: BoxFit.fill,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 30, right: 16),
-            child: Center(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    ...leaderboardWithName.map((s) {
-                      final userId = s['userId']?.toString() ?? '?';
-                      final fullName = s['fullName']?.toString() ?? 'Unknown';
-                      final totalScore = s['totalScore']?.toString() ?? '0';
-                      final wins = s['wins']?.toString() ?? '0';
-                      final losses = s['losses']?.toString() ?? '0';
-                      final roundsPlayed = s['roundsPlayed']?.toString() ?? '0';
-                      final avatar = s['avatar'] ?? 'assets/image/LogoApp.jpg';
+            const SizedBox(height: 5),
+            Container(
+              height: fourHeight,
+              // width: sixWidth,
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage("assets/png/finish-game-container.png"),
+                  fit: BoxFit.fill,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 30, right: 16),
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        ...leaderboardWithName.map((s) {
+                          final fullName =
+                              s['fullName']?.toString() ?? 'Unknown';
+                          final totalScore = s['totalScore']?.toString() ?? '0';
+                          final wins = s['wins']?.toString() ?? '0';
+                          final losses = s['losses']?.toString() ?? '0';
 
-                      return ListTile(
-                        leading: CircleAvatar(
-                          backgroundImage:
-                              avatar != null
-                                  ? NetworkImage(
-                                    AuthService().getFullAvatarUrl(avatar),
-                                  )
-                                  : null,
-                          child: avatar == null ? Text(fullName[0]) : null,
-                        ),
-                        title: Text(
-                          '$fullName',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: Colors.black,
-                          ),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Score: $totalScore',
+                          final avatar =
+                              s['avatar'] ?? 'assets/image/LogoApp.jpg';
+
+                          return ListTile(
+                            leading: CircleAvatar(
+                              backgroundImage:
+                                  avatar != null
+                                      ? NetworkImage(
+                                        AuthService().getFullAvatarUrl(avatar),
+                                      )
+                                      : null,
+                              child: avatar == null ? Text(fullName[0]) : null,
+                            ),
+                            title: Text(
+                              '$fullName',
                               style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.black87,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: Colors.black,
                               ),
                             ),
-                            Text(
-                              'Wins: $wins • Losses: $losses ',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.black54,
-                              ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Score: $totalScore',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black87,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  'Wins: $wins • Losses: $losses ',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
+                          );
+                        }).toList(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: () async {
+                await EndGameAdManager().onGameEnd(() {
+                  SocketService().lobbyLeave(
+                    lobbyId: widget.lobbyId,
+                    callback: (res) {},
+                  );
+                  AuthService().getMe(
+                    context,
+                    Provider.of<UserProvider>(
+                      context,
+                      listen: false,
+                    ).accessToken!,
+                  );
+                  context.go('/home');
+                });
+              },
+              onHighlightChanged: (isPressed) {
+                setState(() {
+                  _leaveScale = isPressed ? 0.9 : 1.0;
+                });
+              },
+              child: AnimatedScale(
+                scale: _leaveScale,
+                duration: const Duration(milliseconds: 100),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Image.asset(
+                      "assets/png/button.png",
+                      width: fourWidth,
+                      fit: BoxFit.fill,
+                    ),
+                    const Text(
+                      "Continue",
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-          ),
+          ],
         ),
-        InkWell(
-          onTap: () async {
-            SocketService().lobbyLeave(
-              lobbyId: widget.lobbyId,
-              callback: (res) {},
-            );
-            await AuthService().getMe(
-              context,
-              Provider.of<UserProvider>(context, listen: false).accessToken!,
-            );
-            context.go('/home');
-          },
-          onHighlightChanged: (isPressed) {
-            setState(() {
-              _leaveScale = isPressed ? 0.9 : 1.0;
-            });
-          },
-          child: AnimatedScale(
-            scale: _leaveScale,
-            duration: const Duration(milliseconds: 100),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Image.asset(
-                  "assets/png/button.png",
-                  width: fourWidth,
-                  fit: BoxFit.fill,
-                ),
-                const Text(
-                  "Continue",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+        if (myTotalScore > 0 && _showBonus)
+          Positioned(
+            top: 3,
+            right: 1,
+            child: GestureDetector(
+              onTap: () {
+                if (_isLoadingAd) return;
+                setState(() => _isLoadingAd = true);
+                RewardedAdManager.loadAd(
+                  onLoaded: () {
+                    RewardedAdManager.showAd(
+                      onRewarded: (amount, type) async {
+                        print("User earned reward: $amount $type");
+
+                        final result = await GameRoomService.claimEndBonus(
+                          context,
+                          sessionId!,
+                        );
+                        if (result != null) {
+                          print("Bonus applied: ${result['applied']}");
+
+                          await AppTheme.showAppDialog(
+                            context,
+                            title: "Congratulations!",
+                            message: "You've earned 2× Score",
+                            buttons: [
+                              DialogButton(
+                                text: "OK",
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  context.go('/home');
+                                },
+                              ),
+                            ],
+                          );
+                        }
+                      },
+                      onDismissed: () {
+                        print("Ad dismissed");
+                        setState(() => _isLoadingAd = false);
+                      },
+                    );
+                  },
+                );
+              },
+              child: ClipRRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10), // độ mờ
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.25), // lớp màu phủ
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                        width: 1.5, // viền nhẹ giống kính
+                      ),
+                      image: const DecorationImage(
+                        image: AssetImage("assets/png/bonus.png"),
+                        fit: BoxFit.fill,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child:
+                        _isLoadingAd
+                            ? const CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 3,
+                            )
+                            : null,
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -645,6 +802,7 @@ class _StartGameScreenState extends State<StartGameScreen> {
   @override
   void dispose() {
     remainingSecondsNotifier.dispose();
+    _bonusTimer?.cancel();
     SocketService().onEvent = _prevOnEvent;
     _deadlineTimer?.cancel();
     super.dispose();
@@ -688,35 +846,7 @@ class _StartGameScreenState extends State<StartGameScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 0),
                     child: Row(
                       children: [
-                        InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          splashColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
-                          onTap: () {
-                            SocketService().lobbyLeave(
-                              lobbyId: widget.lobbyId,
-                              callback: (res) {},
-                            );
-                            Navigator.pop(context);
-                          },
-                          onHighlightChanged: (isPressed) {
-                            setState(
-                              () => _leadingScale = isPressed ? 0.8 : 1.0,
-                            );
-                          },
-                          child: AnimatedScale(
-                            scale: _leadingScale,
-                            duration: const Duration(milliseconds: 50),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Image.asset(
-                                'assets/png/back.png',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 20),
                         SizedBox(
                           height: 40,
                           child: Center(
@@ -732,7 +862,53 @@ class _StartGameScreenState extends State<StartGameScreen> {
                           borderRadius: BorderRadius.circular(8),
                           splashColor: Colors.transparent,
                           highlightColor: Colors.transparent,
-                          onTap: () {},
+                          onTap: () {
+                            AppTheme.showAppDialog(
+                              context,
+                              title: "Game Guide",
+                              content: SingleChildScrollView(
+                                // để kéo nếu nội dung dài
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const [
+                                    Text(
+                                      "1. In each game, players can customize the number of rounds (be mindful of setting it too high).",
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "2. Players can choose the number of participants per match (up to the maximum allowed by the game mode).",
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "3. A single-player practice mode is available, allowing players to create a lobby with just one player to improve their skills.",
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "4. The duration of each round depends on the selected difficulty level and map of the game mode.",
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "5. A lobby can only start once the required number of players is reached (e.g., if you create a 4-player lobby, you must wait for 3 more players to join before starting).",
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "6. Once the lobby has enough players, the game will automatically trigger a 3-2-1 countdown and begin.",
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "7. Note: Each game will calculate points per round. Points gained or lost depend on the selected map and difficulty level.",
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "8. The winner of each round is the player who answers correctly the fastest. Only one player can win each round.",
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              buttonText: "OK",
+                            );
+                          },
                           onHighlightChanged: (isPressed) {
                             setState(() => _guideScale = isPressed ? 0.8 : 1.0);
                           },
@@ -830,14 +1006,15 @@ class _StartGameScreenState extends State<StartGameScreen> {
                   // Card content
                   SizedBox(
                     width: MediaQuery.of(context).size.width * 0.98,
-                    height: MediaQuery.of(context).size.height * 0.7,
+                    height: MediaQuery.of(context).size.height * 0.62,
                     child: Card(
                       color: Colors.transparent,
+                      // color: Colors.white,
                       margin: const EdgeInsets.symmetric(horizontal: 10),
                       child: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.7,
+                        height: MediaQuery.of(context).size.height * 0.62,
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(0),
                           child: _buildMainContent(),
                         ),
                       ),
@@ -848,6 +1025,7 @@ class _StartGameScreenState extends State<StartGameScreen> {
                   if (questionData != null)
                     Flexible(
                       fit: FlexFit.loose,
+                      flex: 1,
                       child: Center(
                         child:
                             _submitted
@@ -864,6 +1042,9 @@ class _StartGameScreenState extends State<StartGameScreen> {
                                     setState(() {
                                       _submitted = true;
                                     });
+                                    print(
+                                      ">>> Submit pressed, answer=$answer, sessionId=$sessionId, round=${_currentRound + 1}",
+                                    );
                                     SocketService().submitAnswer(
                                       sessionId: sessionId!,
                                       roundNo: _currentRound + 1,
@@ -880,6 +1061,12 @@ class _StartGameScreenState extends State<StartGameScreen> {
                 ],
               ),
             ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: const FooterAdManager(),
           ),
         ],
       ),

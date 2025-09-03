@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
 import 'package:testdemo/app/theme.dart';
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
 import 'package:testdemo/model/auth/service/Socket_Service.dart';
@@ -138,7 +139,7 @@ class _SettingScreenState extends State<SettingScreen> {
     if (nightHeight > 1800) {
       nightHeight = 1800;
     }
-    double eightHeight = screenHeight * 0.7;
+    double eightHeight = screenHeight * 0.67;
     if (eightHeight > 1400) {
       eightHeight = 1400;
     }
@@ -206,7 +207,7 @@ class _SettingScreenState extends State<SettingScreen> {
             child: Center(
               child: Column(
                 children: [
-                  const SizedBox(height: 120),
+                  const SizedBox(height: 100),
                   Container(
                     width: logoWidth,
                     height: logoHeight,
@@ -304,20 +305,32 @@ class _SettingScreenState extends State<SettingScreen> {
                                   text: 'My Profile',
                                   onTap: () => context.push('/profile'),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 15),
                                 _MenuItem(
-                                  icon: Icons.person,
+                                  icon: Icons.lock,
                                   text: 'Change Password',
                                   onTap: () => context.push('/change-password'),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 15),
+                                _MenuItem(
+                                  icon: Icons.history,
+                                  text: 'History Check-in',
+                                  onTap: () => context.push("/history-checkin"),
+                                ),
+                                const SizedBox(height: 15),
+                                _MenuItem(
+                                  icon: Icons.history_edu,
+                                  text: 'History Game',
+                                  onTap: () => context.push("/history-game"),
+                                ),
+                                const SizedBox(height: 15),
                                 _MenuItem(
                                   icon: Icons.delete_forever,
                                   text: 'Delete Account',
                                   onTap: () => _confirmDeleteAccount(context),
                                   isDanger: true,
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 15),
                                 _MenuItem(
                                   icon: Icons.logout,
                                   text: 'Logout',
@@ -334,6 +347,12 @@ class _SettingScreenState extends State<SettingScreen> {
                 ],
               ),
             ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: const FooterAdManager(),
           ),
         ],
       ),
@@ -396,13 +415,19 @@ class _MenuItem extends StatelessWidget {
                     Icon(
                       icon,
                       size: 20,
-                      color: isDanger ? Colors.red : Colors.black,
+                      color:
+                          isDanger
+                              ? const Color.fromARGB(255, 140, 11, 2)
+                              : Colors.black,
                     ),
                     const SizedBox(width: 14),
                     Text(
                       text,
                       style: TextStyle(
-                        color: isDanger ? Colors.red : Colors.black,
+                        color:
+                            isDanger
+                                ? const Color.fromARGB(255, 140, 11, 2)
+                                : Colors.black,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),

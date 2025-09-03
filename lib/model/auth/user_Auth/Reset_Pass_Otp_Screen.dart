@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
 
 import 'package:testdemo/app/theme.dart'; // AppTheme + GamePalette
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
@@ -311,59 +312,13 @@ class _ResetPasswordOtpScreenState extends State<ResetPasswordOtpScreen> {
               ),
             ),
           ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: const FooterAdManager(),
+          ),
         ],
-      ),
-    );
-  }
-}
-
-// --- Glow + Glass helpers ---
-class _GlowCircle extends StatelessWidget {
-  final Color color;
-  final double size;
-  const _GlowCircle({required this.color, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [color, Colors.transparent],
-            radius: 0.7,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-  const _GlassCard({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = Theme.of(context).extension<GamePalette>();
-    final glassBg = palette?.glassBackground ?? const Color(0x0FFFFFFF);
-    final glassBorder = palette?.glassBorder ?? const Color(0x2EFFFFFF);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: glassBg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: glassBorder, width: 1),
-          ),
-          child: child,
-        ),
       ),
     );
   }

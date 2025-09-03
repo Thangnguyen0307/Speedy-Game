@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
 
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
 import 'package:testdemo/app/theme.dart';
@@ -323,86 +324,13 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---- Shared UI helpers (đồng bộ với các màn khác) ----
-
-class GradientButton extends StatelessWidget {
-  final String text;
-  final VoidCallback? onPressed;
-  final List<Color> gradient;
-  final bool loading;
-  final double height;
-
-  const GradientButton({
-    super.key,
-    required this.text,
-    required this.onPressed,
-    required this.gradient,
-    this.loading = false,
-    this.height = 56,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDisabled = onPressed == null;
-    final colors =
-        isDisabled
-            ? [Colors.white.withOpacity(0.12), Colors.white.withOpacity(0.08)]
-            : gradient;
-
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 120),
-      opacity: isDisabled ? 0.7 : 1,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: isDisabled ? null : onPressed,
-          borderRadius: BorderRadius.circular(16),
-          splashColor: Colors.white.withOpacity(0.12),
-          highlightColor: Colors.white.withOpacity(0.06),
-          child: Ink(
-            height: height,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: colors,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.last.withOpacity(0.35),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Center(
-              child:
-                  loading
-                      ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                      : Text(
-                        text,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelLarge?.copyWith(color: Colors.white),
-                      ),
-            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: const FooterAdManager(),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
 import 'package:testdemo/app/theme.dart';
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
 import 'package:testdemo/model/auth/service/Game_Room_Service.dart';
 import 'package:testdemo/model/auth/service/Socket_Service.dart';
 import 'package:testdemo/model/auth/state/Sound_Provider.dart';
 import 'package:testdemo/model/auth/state/User_Provider.dart';
-import 'package:testdemo/model/home/widget/App_Drawer.dart';
 import 'package:testdemo/share/type/data/DBHelper.dart';
 import 'package:testdemo/share/type/model/LeaderBoard_Model.dart';
 
@@ -29,9 +29,35 @@ class _HomeScreenState extends State<HomeScreen> {
   List<LeaderboardItem> _leaderboard = [];
 
   @override
-  void initState() {
+  void initState() async {
     super.initState();
-    _loadLeaderboard();
+    await _loadLeaderboard();
+    await _checkAttendance();
+  }
+
+  Future<void> _checkAttendance() async {
+    final user = context.read<UserProvider>().user;
+    final today = DateTime.now();
+    final todayStr = "${today.year}-${today.month}-${today.day}";
+
+    final lastCheck = await DBHelper().getLastAttendance(user!.id);
+
+    if (lastCheck == null || lastCheck['checkInDate'] != todayStr) {
+      // Chưa điểm danh -> tiến hành điểm danh mới
+      await DBHelper().markAttendance(user.id);
+      final totalDays = await DBHelper().getAttendanceDays(user.id);
+
+      if (mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          AppTheme.showAppDialog(
+            context,
+            title: "Check-in successful!",
+            message: "You’ve checked in for Day $totalDays.",
+            buttonText: "OK",
+          );
+        });
+      }
+    }
   }
 
   Future<void> _loadLocalUser() async {
@@ -63,10 +89,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<UserProvider>().user;
-
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
+    final user = context.watch<UserProvider>().user;
 
     double oneWidth = screenWidth * 0.12;
     if (oneWidth > 150) {
@@ -121,6 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return shouldExit ?? false;
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         extendBodyBehindAppBar: true,
         appBar: AppBar(
           foregroundColor: Colors.black,
@@ -183,31 +209,52 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             child: Transform.scale(
               scale: _leadingScale,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${user!.username}",
-                    style: TextStyle(color: Colors.black, fontSize: 18),
-                  ),
-                  Text(
-                    "Level: ${user.level}",
-                    style: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w200,
-                    ),
-                  ),
-                  Text(
-                    "Score: ${user.totalScore}",
-                    style: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w200,
-                    ),
-                  ),
-                ],
+              child: Builder(
+                builder: (context) {
+                  // Tìm user trong leaderboard
+                  final leaderboardUser = _leaderboard.firstWhere(
+                    (p) => p.userId == user?.id,
+                    orElse:
+                        () => LeaderboardItem(
+                          userId: user?.id ?? '',
+                          username: user?.username ?? 'Unknown',
+                          avatar: user?.avatar ?? '',
+                          totalScore: user?.totalScore ?? 0,
+                          rank: -1,
+                          level: user!.level,
+                        ),
+                  );
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        leaderboardUser.username,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 18,
+                        ),
+                      ),
+                      if (leaderboardUser.level != -1)
+                        Text(
+                          "Level: ${leaderboardUser.level}",
+                          style: const TextStyle(
+                            color: Colors.black54,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w200,
+                          ),
+                        ),
+                      Text(
+                        "Score: ${leaderboardUser.totalScore}",
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w200,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -495,28 +542,53 @@ class _HomeScreenState extends State<HomeScreen> {
                                 itemBuilder: (context, index) {
                                   final player = _leaderboard[index];
 
-                                  // chọn màu nền theo rank
-                                  Color bgColor;
+                                  Widget rankWidget;
                                   switch (player.rank) {
                                     case 1:
-                                      bgColor = Colors.yellow.withOpacity(
-                                        0.6,
-                                      ); // vàng cho top 1
+                                      rankWidget = Image.asset(
+                                        "assets/png/top1.png", // ảnh của bạn cho top 1
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.fill,
+                                      );
                                       break;
                                     case 2:
-                                      bgColor = Colors.grey.withOpacity(
-                                        0.6,
-                                      ); // bạc cho top 2
+                                      rankWidget = Image.asset(
+                                        "assets/png/top2.png", // ảnh của bạn cho top 2
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.fill,
+                                      );
                                       break;
                                     case 3:
-                                      bgColor = Colors.brown.withOpacity(
-                                        0.6,
-                                      ); // đồng cho top 3
+                                      rankWidget = Image.asset(
+                                        "assets/png/top3.png", // ảnh của bạn cho top 3
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.fill,
+                                      );
                                       break;
                                     default:
-                                      bgColor = Colors.white.withOpacity(
-                                        0.3,
-                                      ); // còn lại nền nhạt
+                                      rankWidget = Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.3),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          "${player.rank}",
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      );
                                   }
 
                                   return Container(
@@ -526,26 +598,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                     child: Row(
                                       children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: bgColor,
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            "${player.rank}",
-                                            style: TextStyle(
-                                              color: Colors.black,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 16,
-                                            ),
-                                          ),
-                                        ),
+                                        rankWidget,
                                         const SizedBox(width: 8),
                                         Stack(
                                           alignment: Alignment.center,
@@ -624,6 +677,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: const FooterAdManager(),
             ),
           ],
         ),

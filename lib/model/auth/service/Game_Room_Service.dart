@@ -66,4 +66,38 @@ class GameRoomService {
       throw Exception("Failed to load leaderboard: ${response.body}");
     }
   }
+
+  //bonus nhân 2 điểm
+  static Future<Map<String, dynamic>?> claimEndBonus(
+    BuildContext context,
+    String sessionId,
+  ) async {
+    final url = Uri.parse(
+      "$_baseUrl/player-sessions/$sessionId/claim-end-bonus",
+    );
+
+    final body = jsonEncode({"boostType": "AD_X2"});
+    final token = await context.read<UserProvider>().accessToken!;
+
+    try {
+      final response = await http.post(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+        },
+        body: body,
+      );
+
+      if (response.statusCode == 200) {
+        print("Claimed end bonus successfully: ${response.body}");
+        return jsonDecode(response.body);
+      } else {
+        print("Failed to claim bonus: ${response.body}");
+      }
+    } catch (e) {
+      print("Error claim bonus: $e");
+    }
+    return null;
+  }
 }

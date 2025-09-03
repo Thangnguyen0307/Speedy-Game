@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:testdemo/app/ads/FooterAdManager.dart';
 import 'package:testdemo/model/auth/service/Auth_Service.dart';
 import 'package:testdemo/model/auth/state/Sound_Provider.dart';
 import 'package:testdemo/model/auth/state/User_Provider.dart';
@@ -413,6 +414,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
               ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: const FooterAdManager(),
+          ),
         ],
       ),
     );

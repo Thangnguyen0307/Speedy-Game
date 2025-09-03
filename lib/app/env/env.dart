@@ -12,8 +12,8 @@ class Environment {
     config = DevConfig();
   }
 
-  // ///khi nao up len android thi bat
-  // static void setProd() {
-  //   config = ProdConfig();
-  // }
+  ///khi nao up len android thi bat
+  static void setProd() {
+    config = ProdConfig();
+  }
 }

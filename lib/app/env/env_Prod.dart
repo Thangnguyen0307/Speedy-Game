@@ -1,6 +1,6 @@
-// import 'env.dart';
+import 'env.dart';
 
-// class ProdConfig implements EnvConfig {
-//   @override
-//   String get baseUrl => 'https://api-ndol-v2-prod.nongdanonline.cc';
-// }
+class ProdConfig implements EnvConfig {
+  @override
+  String get baseUrl => 'https://speedycount-prod.amazingtech.cc/api';
+}

@@ -22,7 +22,7 @@ class DBHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (Database db, int version) async {
         await db.execute('''
           CREATE TABLE users(
@@ -42,6 +42,82 @@ class DBHelper {
             createdAt TEXT
           )
         ''');
+        await db.execute('''
+          CREATE TABLE app_stats(
+            key TEXT PRIMARY KEY,
+            value INTEGER
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE game_stats(
+            key TEXT PRIMARY KEY,
+            value INTEGER
+          )
+        ''');
+        await db.execute('''
+        CREATE TABLE attendance(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          userId TEXT,
+          checkInDate TEXT,
+          checkInTime TEXT
+        )
+        ''');
+        await db.execute('''
+          CREATE TABLE games(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, 
+            userId TEXT, 
+            sessionId TEXT,                       
+            name TEXT,
+            status TEXT,
+            startTime TEXT,
+            endTime TEXT
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE rounds(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,  
+            userId TEXT,
+            gameId INTEGER,                       
+            roundNumber INTEGER,
+            startTime TEXT,
+            endTime TEXT,
+            FOREIGN KEY (gameId) REFERENCES games(id) ON DELETE CASCADE
+          )
+        ''');
+      },
+      onUpgrade: (Database db, int oldVersion, int newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('''
+            CREATE TABLE attendance(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              userId TEXT,
+              checkInDate TEXT,
+              checkInTime TEXT
+            )
+          ''');
+          await db.execute('''
+          CREATE TABLE games(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,  
+            userId TEXT,
+            sessionId TEXT,                       
+            name TEXT,
+            status TEXT,
+            startTime TEXT,
+            endTime TEXT
+          )
+        ''');
+          await db.execute('''
+          CREATE TABLE rounds(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,  
+            userId TEXT,
+            gameId INTEGER,                       
+            roundNumber INTEGER,
+            startTime TEXT,
+            endTime TEXT,
+            FOREIGN KEY (gameId) REFERENCES games(id) ON DELETE CASCADE
+          )
+        ''');
+        }
       },
     );
   }
@@ -156,5 +232,251 @@ class DBHelper {
       lastLoginDevice: map['lastLoginDevice'],
       createdAt: DateTime.parse(map['createdAt']),
     );
+  }
+
+  //======================Quan li open app
+  Future<int> increaseLaunchCount() async {
+    final dbClient = await db;
+
+    // đọc launch_count
+    final res = await dbClient.query(
+      'app_stats',
+      where: 'key = ?',
+      whereArgs: ['launch_count'],
+      limit: 1,
+    );
+
+    int currentCount = 0;
+    if (res.isNotEmpty) {
+      currentCount = res.first['value'] as int;
+    }
+
+    final newCount = currentCount + 1;
+
+    // update hoặc insert
+    await dbClient.insert('app_stats', {
+      'key': 'launch_count',
+      'value': newCount,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+    return newCount;
+  }
+
+  Future<int> getLaunchCount() async {
+    final dbClient = await db;
+    final res = await dbClient.query(
+      'app_stats',
+      where: 'key = ?',
+      whereArgs: ['launch_count'],
+      limit: 1,
+    );
+    if (res.isNotEmpty) {
+      return res.first['value'] as int;
+    }
+    return 0;
+  }
+
+  //================= quan li số lần chơi ================
+  Future<int> increaseRoundCount() async {
+    final dbClient = await db;
+
+    final res = await dbClient.query(
+      'game_stats',
+      where: 'key = ?',
+      whereArgs: ['round_count'],
+      limit: 1,
+    );
+
+    int currentCount = 0;
+    if (res.isNotEmpty) {
+      currentCount = res.first['value'] as int;
+    }
+
+    final newCount = currentCount + 1;
+
+    await dbClient.insert('game_stats', {
+      'key': 'round_count',
+      'value': newCount,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+    return newCount;
+  }
+
+  Future<int> getRoundCount() async {
+    final dbClient = await db;
+    final res = await dbClient.query(
+      'game_stats',
+      where: 'key = ?',
+      whereArgs: ['round_count'],
+      limit: 1,
+    );
+
+    if (res.isNotEmpty) {
+      return res.first['value'] as int;
+    }
+    return 0;
+  }
+
+  //================= quan li login ================
+  /// Điểm danh realtime (1 ngày chỉ tính 1 lần / user)
+  Future<void> markAttendance(String userId) async {
+    final dbClient = await db;
+    final today = DateTime.now();
+    final todayStr = "${today.year}-${today.month}-${today.day}";
+
+    // check xem hôm nay đã điểm danh chưa
+    final res = await dbClient.query(
+      'attendance',
+      where: 'userId = ? AND checkInDate = ?',
+      whereArgs: [userId, todayStr],
+      limit: 1,
+    );
+
+    if (res.isEmpty) {
+      await dbClient.insert('attendance', {
+        'userId': userId,
+        'checkInDate': todayStr,
+        'checkInTime': today.toIso8601String(),
+      });
+    }
+  }
+
+  /// Lấy tổng số ngày đã điểm danh
+  Future<int> getAttendanceDays(String userId) async {
+    final dbClient = await db;
+    final res = await dbClient.rawQuery(
+      'SELECT COUNT(DISTINCT checkInDate) as totalDays FROM attendance WHERE userId = ?',
+      [userId],
+    );
+    return Sqflite.firstIntValue(res) ?? 0;
+  }
+
+  /// Lấy lần điểm danh gần nhất
+  Future<Map<String, dynamic>?> getLastAttendance(String userId) async {
+    final dbClient = await db;
+    final res = await dbClient.query(
+      'attendance',
+      where: 'userId = ?',
+      whereArgs: [userId],
+      orderBy: 'checkInTime DESC',
+      limit: 1,
+    );
+    return res.isNotEmpty ? res.first : null;
+  }
+
+  /// Tính chuỗi ngày điểm danh liên tiếp (streak)
+  Future<int> getAttendanceStreak(String userId) async {
+    final dbClient = await db;
+
+    final res = await dbClient.query(
+      'attendance',
+      where: 'userId = ?',
+      whereArgs: [userId],
+      orderBy: 'checkInDate DESC',
+    );
+
+    if (res.isEmpty) return 0;
+
+    int streak = 0;
+    DateTime? prevDate;
+
+    for (var row in res) {
+      final dateStr = row['checkInDate'] as String;
+      final parts = dateStr.split('-'); // yyyy-MM-dd
+      final date = DateTime(
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+        int.parse(parts[2]),
+      );
+
+      if (prevDate == null) {
+        // lần đầu tiên check
+        streak = 1;
+        prevDate = date;
+      } else {
+        final diff = prevDate.difference(date).inDays;
+        if (diff == 1) {
+          streak++;
+          prevDate = date;
+        } else if (diff == 0) {
+          // cùng ngày -> bỏ qua
+          continue;
+        } else {
+          break; // ngắt chuỗi
+        }
+      }
+    }
+    return streak;
+  }
+
+  Future<List<Map<String, dynamic>>> getAllAttendance(String userId) async {
+    final dbClient = await db;
+    final res = await dbClient.query(
+      'attendance',
+      where: 'userId = ?',
+      whereArgs: [userId],
+      orderBy: 'checkInDate DESC', // mới nhất -> cũ nhất
+    );
+    return res;
+  }
+
+  //================quan li game==============
+  /// Thêm game mới
+  Future<int> insertGame(Map<String, dynamic> game) async {
+    final dbClient = await db;
+    return await dbClient.insert(
+      'games',
+      game,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// Thêm 1 round vào game
+  Future<int> insertRound(Map<String, dynamic> round) async {
+    final dbClient = await db;
+    return await dbClient.insert(
+      'rounds',
+      round,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// Lấy toàn bộ round của 1 game
+  Future<List<Map<String, dynamic>>> getRoundsByGame(
+    int gameId,
+    String userId,
+  ) async {
+    final dbClient = await db;
+    return await dbClient.query(
+      'rounds',
+      where: 'gameId = ? AND userId = ?',
+      whereArgs: [gameId, userId],
+      orderBy: 'roundNumber ASC',
+    );
+  }
+
+  /// Lấy toàn bộ game
+  Future<List<Map<String, dynamic>>> getAllGamesByUser(String userId) async {
+    final dbClient = await db;
+    return await dbClient.query(
+      'games',
+      where: 'userId = ?',
+      whereArgs: [userId],
+      orderBy: 'startTime DESC',
+    );
+  }
+
+  //================xoa db======
+  Future<void> deleteDatabaseFile() async {
+    final dbPath = await getDatabasesPath();
+    final path = join(dbPath, 'app.db');
+
+    // đóng DB nếu đang mở
+    if (_db != null) {
+      await _db!.close();
+      _db = null;
+    }
+
+    await databaseFactory.deleteDatabase(path);
   }
 }
